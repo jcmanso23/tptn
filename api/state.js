@@ -81,7 +81,7 @@ return cjson.encode({status=200,recordJSON=ARGV[5]})
 
 async function syncChannel(body, res) {
   const channelId = String(body.channelId || '');
-  const recoveryCode = String(body.recoveryCode || '').trim().toUpperCase();
+  const recoveryCode = normalizeRecoveryCode(body.recoveryCode);
   const baseRevision = Number(body.baseRevision);
   const operationId = String(body.operationId || '');
   if (!channelId || !recoveryCode) return res.status(400).json({ error: 'Missing sync fields' });
@@ -107,23 +107,31 @@ async function syncChannel(body, res) {
 }
 
 async function restoreChannel(body, res) {
-  const recoveryCode = String(body.recoveryCode || '').trim().toUpperCase();
+  const recoveryCode = normalizeRecoveryCode(body.recoveryCode);
   if (!recoveryCode) {
     return res.status(400).json({ error: 'Missing recovery code' });
   }
 
-  const recoveryHash = sha256(recoveryCode);
-  const channelId = await redisCommand('GET', recoveryKey(recoveryHash));
-  if (!channelId) {
-    return res.status(404).json({ error: 'Recovery code not found' });
-  }
-
-  const record = await getChannel(String(channelId));
-  if (!record || record.recoveryHash !== recoveryHash) {
+  const record = await resolveRecoveryChannel(recoveryCode);
+  if (!record) {
     return res.status(404).json({ error: 'Recovery code not found' });
   }
 
   return res.status(200).json(publicRecord(record));
+}
+
+export async function resolveRecoveryChannel(rawCode, expectedChannelId) {
+  const code = normalizeRecoveryCode(rawCode);
+  if (!code) return null;
+  const recoveryHash = sha256(code);
+  const channelId = await redisCommand('GET', recoveryKey(recoveryHash));
+  if (!channelId || (expectedChannelId && channelId !== expectedChannelId)) return null;
+  const record = await getChannel(String(channelId));
+  return record?.recoveryHash === recoveryHash ? record : null;
+}
+
+function normalizeRecoveryCode(value) {
+  return String(value || '').trim().toUpperCase();
 }
 
 async function getChannel(channelId) {

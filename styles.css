@@ -301,7 +301,6 @@ input {
   height: 18px;
   border-radius: 999px;
   background: var(--mint);
-  box-shadow: 0 0 22px rgba(97, 232, 152, .62);
 }
 
 .location-refresh-compact {
@@ -720,7 +719,6 @@ input {
 .sender-topoloco .message-avatar {
   border-color: #d9ff39;
   background: #fff;
-  box-shadow: 0 0 18px rgba(217, 255, 57, .34);
 }
 
 .sender-topoloco .message-avatar img {
@@ -747,7 +745,6 @@ input {
 .sender-doctora_tecla .message-avatar {
   border-color: #ff4fc3;
   background: #fff;
-  box-shadow: 0 0 18px rgba(0, 231, 255, .28);
 }
 
 .sender-doctora_tecla .message-avatar img {

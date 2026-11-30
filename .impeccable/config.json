@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "clipped-overflow-container",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-30T21:30:20.967Z",
+        "reason": "Agent: the full-height chat and its scroll area deliberately stay inside the rounded viewport; the December controls are in the document flow."
+      }
+    ]
+  }
+}

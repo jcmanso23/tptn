@@ -1,5 +1,11 @@
 # Guía maestra de coherencia narrativa · Las Doce Aguas
 
+## Continuidad del Comunicador en diciembre de 2026
+
+La campaña de diciembre continúa después de Santiago. Topotina es hermana de Topotino, Tecla es mujer de Topoloco y los episodios cerrados conservan su desenlace. Topotina puede autorizar una comunicación nueva sin reabrir los accesos que cerró en aventuras anteriores. Los recuerdos se apoyan en lo documentado y en lo que cuenten Paula y Hugo.
+
+El progreso de diciembre tiene su propio registro asociado al código de recuperación existente. Las observaciones de los niños conservan su autoría. El director confirma los preparativos físicos en la Mesa de viaje. El contenido narrativo, las escenas futuras y la guía de campo se mantienen fuera del repositorio público.
+
 ## Cuadro de mando de Santiago
 
 La subweb se abre directamente como cuadro de mando de la misión: comprobaciones realizadas, pendientes y aplazadas, continuación y acceso al comunicador. Los comentarios breves de Topotino dependen exclusivamente de ese progreso y no inventan hallazgos ni incidentes nuevos. Doce comprobaciones equivalen a informe completo, no a expulsión anticipada: la confrontación final sigue en el chat. La introducción queda como recordatorio desplegable. Se conserva el mismo almacenamiento e IDs de pruebas.

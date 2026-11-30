@@ -5,15 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#020d18">
   <title>Topotino · Mesa de viaje</title>
-  <link rel="stylesheet" href="admin.css?v=story-v1">
+  <link rel="stylesheet" href="admin.css?v=story-december-v1">
 </head>
 <body>
   <main class="admin-shell">
     <header class="admin-header">
       <div>
-        <p class="eyebrow">Control adulto · cambios en directo</p>
         <h1>Mesa de viaje de Topotino</h1>
-        <p class="lede">Los cambios se guardan sobre la historia publicada. GitHub continúa siendo el respaldo.</p>
+        <p class="lede">Dirige el viaje y consulta el progreso del comunicador.</p>
       </div>
       <a class="ghost-link" href="/">Volver al comunicador</a>
     </header>
@@ -30,6 +29,28 @@
     </section>
 
     <div id="workspace" hidden>
+      <section class="card" aria-labelledby="portugal-title">
+        <h2 id="portugal-title">Aventura de diciembre</h2>
+        <form id="portugal-link" class="stack">
+          <label for="portugal-code">Código de recuperación del comunicador</label>
+          <input id="portugal-code" type="password" autocomplete="off" required>
+          <button type="submit">Abrir control de la aventura</button>
+        </form>
+        <form id="portugal-controls" class="stack" hidden>
+          <p id="portugal-scene"></p>
+          <label for="portugal-command">Acción</label>
+          <select id="portugal-command"></select>
+          <label for="portugal-note">Indicación privada (opcional)</label>
+          <textarea id="portugal-note" maxlength="1000" rows="2" placeholder="Por ejemplo, los niños quieren descansar."></textarea>
+          <div class="actions">
+            <button type="submit">Aplicar acción</button>
+            <button id="portugal-refresh" class="secondary" type="button">Actualizar</button>
+          </div>
+          <ul id="portugal-memory" hidden></ul>
+        </form>
+        <p id="portugal-status" class="status" aria-live="polite"></p>
+      </section>
+
       <section class="card broadcast-card">
         <div>
           <p class="eyebrow">Mensaje inmediato</p>
@@ -79,6 +100,6 @@
       </footer>
     </div>
   </main>
-  <script src="admin.js?v=story-v1" type="module"></script>
+  <script src="admin.js?v=story-december-v1" type="module"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@ export const MAX_TOPOTINO_BUBBLE_CHARS = 165;
 
 export function splitTopotinoMessages(messages) {
   return messages.flatMap((message) => {
-    if (!message || message.from === 'user') return [message];
+    if (!message || message.from === 'user' || message.episodeId === 'portugal-2026') return [message];
 
     const parts = splitChatText(message.text, MAX_TOPOTINO_BUBBLE_CHARS);
     return parts.map((text) => ({ ...message, text }));

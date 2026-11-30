@@ -5,6 +5,7 @@ const els = {};
 const publishedEpisodes = new Map();
 const liveEpisodes = new Map();
 let story = null;
+let portugalRecoveryCode = '';
 
 document.addEventListener('DOMContentLoaded', init);
 
@@ -19,7 +20,9 @@ function bindElements() {
     'login-card', 'login-form', 'admin-password', 'login-status', 'workspace',
     'broadcast-form', 'broadcast-text', 'episode-select', 'new-episode-id',
     'new-episode', 'episode-source', 'story-updated', 'episode-editor',
-    'save-episode', 'remove-override', 'reload-story', 'workspace-status', 'logout'
+    'save-episode', 'remove-override', 'reload-story', 'workspace-status', 'logout',
+    'portugal-link', 'portugal-code', 'portugal-controls', 'portugal-scene', 'portugal-command',
+    'portugal-note', 'portugal-refresh', 'portugal-memory', 'portugal-status'
   ].forEach((id) => {
     els[toCamel(id)] = document.getElementById(id);
   });
@@ -34,6 +37,53 @@ function bindEvents() {
   els.removeOverride.addEventListener('click', removeOverride);
   els.reloadStory.addEventListener('click', loadWorkspace);
   els.logout.addEventListener('click', logout);
+  els.portugalLink.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    portugalRecoveryCode = els.portugalCode.value;
+    await portugalDirector('status');
+  });
+  els.portugalControls.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (els.portugalCommand.value) await portugalDirector(els.portugalCommand.value, els.portugalNote.value);
+  });
+  els.portugalRefresh.addEventListener('click', () => portugalDirector('status'));
+}
+
+async function portugalDirector(command, note = '') {
+  const form = command === 'status' && !els.portugalLink.hidden ? els.portugalLink : els.portugalControls;
+  const buttons = [...form.querySelectorAll('button')];
+  buttons.forEach(button => { button.disabled = true; });
+  setStatus(els.portugalStatus, 'Consultando el comunicador…');
+  try {
+    const response = await api({ action: 'portugalDirector', command, note,
+      recoveryCode: portugalRecoveryCode, operationId: crypto.randomUUID() });
+    if (!response.ok) throw await apiError(response);
+    const result = await response.json();
+    els.portugalCode.value = '';
+    els.portugalLink.hidden = true;
+    els.portugalControls.hidden = false;
+    if (note) els.portugalNote.value = '';
+    els.portugalScene.textContent = result.scene + (result.paused ? ' · En pausa' : '');
+    const placeholder = new Option('Elige una acción', '', true, true);
+    placeholder.disabled = true;
+    els.portugalCommand.replaceChildren(placeholder,
+      ...result.controls.map(control => new Option(control.label, control.id)));
+    const lines = [
+      ...result.observations.map(observation => observation.text),
+      ...result.notes.map(item => 'Director · ' + item.text)
+    ];
+    els.portugalMemory.replaceChildren(...lines.map(text => {
+      const line = document.createElement('li');
+      line.textContent = text;
+      return line;
+    }));
+    els.portugalMemory.hidden = !lines.length;
+    setStatus(els.portugalStatus, command === 'status' ? 'Canal familiar conectado.' : 'Cambio guardado.', 'success');
+  } catch (error) {
+    setStatus(els.portugalStatus, error.message, 'error');
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
 }
 
 async function checkSession() {
@@ -65,6 +115,11 @@ async function login(event) {
 }
 
 function showLogin() {
+  portugalRecoveryCode = '';
+  els.portugalControls.hidden = true;
+  els.portugalLink.hidden = false;
+  els.portugalMemory.replaceChildren();
+  els.portugalNote.value = '';
   els.loginCard.hidden = false;
   els.workspace.hidden = true;
 }

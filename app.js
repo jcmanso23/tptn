@@ -1,6 +1,7 @@
 import { readSantiagoReport, SANTIAGO_PROGRESS_KEY } from './santiago/progress.js?v=santiago-v2';
-import { splitTopotinoMessages } from './chat-format.js?v=samain-v14';
+import { splitTopotinoMessages } from './chat-format.js?v=december-v1';
 import { CHALLENGE_PACKS, displayChallengeOptions } from './content/challenges.js?v=samain-v14';
+import { createPortugalClient } from './portugal-client.js?v=december-v1';
 
 import { SAMAIN_ID, SAMAIN_STAGES, newSamain, normalizeSamain, samainStage, samainStageForEpisode, samainCanStart, madridDay, samainSpeakers, reduceSamain } from './content/samain.js?v=samain-v14';
 
@@ -288,6 +289,14 @@ let narrativeSceneTimer = null;
 const els = {};
 const params = new URLSearchParams(window.location.search);
 const isAdultMode = params.get('topoadulto') === '1' || params.get('adult') === '1';
+
+const portugal = createPortugalClient({
+  channel: () => ({ channelId: state.channelId, recoveryCode: state.recoveryCode }),
+  cursor: () => state.messages.reduce((max, message) => Math.max(max,
+    Number(message.deliveryId?.match(/^portugal-(\d+)$/)?.[1]) || 0), 0),
+  receive: receivePortugalMessages,
+  render: () => { if (portugal.active && els.messages) renderAll(); }
+});
 
 document.addEventListener('DOMContentLoaded', init);
 
@@ -632,6 +641,10 @@ function bindEvents() {
     event.preventDefault();
     const text = els.chatInput.value.trim();
     if (!text) return;
+    if (portugal.active) {
+      if (portugal.send(text)) els.chatInput.value = '';
+      return;
+    }
     els.chatInput.value = '';
     await handleUserMessage(text);
   });
@@ -643,7 +656,11 @@ function bindEvents() {
   });
 
   els.locationButton.addEventListener('click', refreshLocation);
-  window.addEventListener('online', () => syncStateNow({ force: true }));
+  window.addEventListener('online', () => {
+    syncStateNow({ force: true });
+    if (portugal.active && portugal.pending) portugal.retry();
+    else if (state.unlocked) portugal.refresh();
+  });
   window.addEventListener('focus', () => runActivationCheck('focus'));
   window.addEventListener('storage', (event) => {
     if (event.key === SANTIAGO_PROGRESS_KEY && state.campaign?.stage === 'investigacion-santiago') runActivationCheck('santiago-progress');
@@ -672,6 +689,12 @@ function bindEvents() {
 
 async function enterChat() {
   showScreen('chat');
+  if (await portugal.refresh()) {
+    renderAll();
+    if (!activationInterval) activationInterval = setInterval(() => runActivationCheck('tick'), ACTIVATION_TICK_MS);
+    scheduleStateSync();
+    return;
+  }
   if (ensureSamainCampaign()) {
     const liveMessages = await refreshLiveStory({ collectBroadcasts: true });
     if (liveMessages.length) await deliverTopotinoMessages(liveMessages, { mode: 'scene' });
@@ -723,6 +746,7 @@ async function enterChat() {
 
 async function runActivationCheck(reason) {
   if (busy || processingUserTurn || drainingUserTurns) return;
+  if (await portugal.refresh()) return;
   if (ensureSamainCampaign()) {
     const liveMessages = await refreshLiveStory({ collectBroadcasts: true });
     if (liveMessages.length) await deliverTopotinoMessages(liveMessages, { mode: 'scene' });
@@ -1325,6 +1349,10 @@ function unlockEpisode(episodeId) {
 }
 
 async function handleUserMessage(text, action = '') {
+  if (portugal.active) {
+    await portugal.send(text, action);
+    return;
+  }
   if (action && (conversationIsDelivering() || Date.now() < actionsReadyAt)) return;
   const queued = conversationIsDelivering() || Date.now() < actionsReadyAt;
   appendMessage({from:'user', time:nowTime(), text, pendingReply:queued});
@@ -2349,6 +2377,10 @@ function randomInt(min, max) {
 }
 
 async function refreshLocation() {
+  if (portugal.active) {
+    await portugal.refresh();
+    return;
+  }
   if (!navigator.geolocation) {
     state.locationStatus = 'Este navegador no permite actualizar ubicación.';
     renderProgress();
@@ -2433,7 +2465,9 @@ function renderMessages() {
     }
 
     const isUser = message.from === 'user';
-    const sender = CHAT_SENDERS[message.from] || CHAT_SENDERS.topotino;
+    const sender = CHAT_SENDERS[message.from] || (message.speakerName
+      ? { name: message.speakerName }
+      : CHAT_SENDERS.topotino);
     const row = document.createElement('article');
     row.className = `message-row ${isUser ? 'user' : 'topotino'} sender-${message.from || 'topotino'}`;
 
@@ -2495,6 +2529,13 @@ function renderMessages() {
 }
 
 function renderProgress() {
+  if (portugal.active) {
+    document.querySelector('.adventure-meter').hidden = true;
+    els.internalProgress.hidden = true;
+    els.internalProgress.setAttribute('aria-hidden', 'true');
+    els.missionActive.textContent = portugal.paused ? 'Canal en pausa' : 'Canal abierto';
+    return;
+  }
   const isSamain = state.campaign?.id === SAMAIN_ID;
   document.querySelector('.adventure-meter').hidden = isSamain;
   if (isSamain) {
@@ -2533,6 +2574,7 @@ function renderProgress() {
 function renderChallenge() {
   if (!els.challengePanel) return;
   els.messages?.querySelectorAll('.santiago-gift-link').forEach(link => { link.hidden = conversationIsDelivering() || Date.now() < actionsReadyAt; });
+  if (portugal.active) { renderPortugalActions(); return; }
   if (conversationIsDelivering() || Date.now() < actionsReadyAt) { hideConversationActions(); return; }
   if (state.campaign?.id === SAMAIN_ID) { renderSamainActions(); return; }
   if (busy) {
@@ -2746,8 +2788,56 @@ function appendMessage(message) {
     createdAt,
     episodeId: message.episodeId || getActiveEpisode()?.meta?.id || null,
     ...(message.pendingReply ? { pendingReply: true } : {}),
+    ...(message.speakerName ? { speakerName: message.speakerName } : {}),
     ...(message.deliveryId ? { deliveryId: message.deliveryId } : {})
   });
+}
+
+async function receivePortugalMessages(messages) {
+  const recent = [];
+  for (const message of messages) {
+    const item = { from: message.from, text: message.text, createdAt: message.createdAt,
+      speakerName: message.name, episodeId: 'portugal-2026', deliveryId: 'portugal-' + message.id };
+    if (state.messages.some(saved => saved.deliveryId === item.deliveryId)) continue;
+    if (message.from === 'user' || Date.now() - message.createdAt > 60000) {
+      if (recent.length) await deliverTopotinoMessages(recent.splice(0), { mode: 'scene' });
+      appendMessage(item);
+      saveState();
+      renderMessages();
+    } else {
+      recent.push(item);
+    }
+  }
+  if (recent.length) await deliverTopotinoMessages(recent, { mode: 'scene' });
+}
+
+function renderPortugalActions() {
+  const panel = els.challengePanel;
+  panel.replaceChildren();
+  panel.classList.remove('is-collapsed');
+  const recoveredText = !els.chatInput.value && portugal.takeRecoveredText();
+  if (recoveredText) els.chatInput.value = recoveredText;
+  const available = !portugal.busy && !busy;
+  const actions = portugal.pending ? [{ id: 'retry', label: 'Reenviar mensaje' }] : portugal.actions;
+  panel.hidden = !portugal.notice && (!actions.length || !available);
+  if (portugal.notice) {
+    const status = document.createElement('p');
+    status.className = 'challenge-card';
+    status.textContent = portugal.notice;
+    panel.appendChild(status);
+  }
+  if (!available || !actions.length) return;
+  const options = document.createElement('div');
+  options.className = 'challenge-options';
+  for (const { id, label } of actions) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'challenge-complete';
+    button.textContent = label;
+    button.addEventListener('click', () => id === 'retry' ? portugal.retry() : handleUserMessage(label, id));
+    options.appendChild(button);
+  }
+  panel.appendChild(options);
 }
 
 function getEpisode(episodeId) {
@@ -4161,6 +4251,6 @@ function applyTestingParams() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=offline-samain-v14').catch(() => {});
+    navigator.serviceWorker.register('service-worker.js?v=offline-december-v1').catch(() => {});
   }
 }

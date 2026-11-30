@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { hasRedisStorage, redisCommand, storageMode } from './_lib/storage.js';
+import { directPortugal, installPortugalBundle, PortugalError } from './_lib/portugal.js';
 
 const STORY_KEY = 'topotino:story:live:v1';
 const SESSION_COOKIE = 'topotino_story_admin';
@@ -51,9 +52,12 @@ export default async function handler(req, res) {
     if (action === 'saveEpisode') return await saveEpisode(req.body, res);
     if (action === 'removeEpisode') return await removeEpisode(req.body, res);
     if (action === 'broadcast') return await createBroadcast(req.body, res);
+    if (action === 'portugalInstall') return res.status(200).json(await installPortugalBundle(req.body.bundle));
+    if (action === 'portugalDirector') return res.status(200).json(await directPortugal(req.body));
 
     return res.status(400).json({ error: 'Unknown action' });
   } catch (error) {
+    if (error instanceof PortugalError) return res.status(error.status).json({ error: error.message });
     if (error?.code === 'INVALID_STORY') {
       return res.status(400).json({ error: 'INVALID_STORY', message: error.message });
     }
