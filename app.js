@@ -1,7 +1,7 @@
 import { readSantiagoReport, SANTIAGO_PROGRESS_KEY } from './santiago/progress.js?v=santiago-v2';
-import { splitTopotinoMessages } from './chat-format.js?v=december-v1';
+import { splitTopotinoMessages } from './chat-format.js?v=december-v2';
 import { CHALLENGE_PACKS, displayChallengeOptions } from './content/challenges.js?v=samain-v14';
-import { createPortugalClient } from './portugal-client.js?v=december-v1';
+import { createPortugalClient } from './portugal-client.js?v=december-v2';
 
 import { SAMAIN_ID, SAMAIN_STAGES, newSamain, normalizeSamain, samainStage, samainStageForEpisode, samainCanStart, madridDay, samainSpeakers, reduceSamain } from './content/samain.js?v=samain-v14';
 
@@ -4251,6 +4251,6 @@ function applyTestingParams() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=offline-december-v1').catch(() => {});
+    navigator.serviceWorker.register('service-worker.js?v=offline-december-v2').catch(() => {});
   }
 }

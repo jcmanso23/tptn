@@ -3,6 +3,7 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
   let snapshot = {};
   let draft = null;
   let running = null;
+  let transmitting = false;
   let notice = '';
   let recoveredText = '';
   let checkedAfterTrip = false;
@@ -43,6 +44,7 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
 
     const request = async () => {
       const pending = operation === 'turn' ? draft : null;
+      transmitting = Boolean(pending);
       try {
         const response = await fetch('/api/portugal', {
           method: 'POST',
@@ -74,6 +76,7 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
           }
         }
         remember();
+        transmitting = false;
         if (messages.length) await receive(messages);
       } catch {
         if (channel().channelId !== credentials.channelId) return;
@@ -86,7 +89,7 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
     running = request();
     render();
     try { await running; }
-    finally { running = null; render(); }
+    finally { running = null; transmitting = false; render(); }
     return controller.active;
   }
 
@@ -95,7 +98,7 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
     get actions() { return snapshot.actions || []; },
     get paused() { return Boolean(snapshot.paused); },
     get busy() { return Boolean(running); },
-    get notice() { return notice; },
+    get notice() { return transmitting ? 'Enviando vuestro mensaje…' : notice; },
     get pending() { return Boolean(draft); },
     takeRecoveredText() {
       if (!recoveredText) return '';
@@ -114,7 +117,7 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
         return false;
       }
       recoveredText = '';
-      draft = { text, action, revision: snapshot.revision, turnId: crypto.randomUUID() };
+      draft = { text, action, revision: snapshot.revision, turnContext: snapshot.turnContext, turnId: crypto.randomUUID() };
       const submitted = draft;
       remember();
       if (running) {
