@@ -10,6 +10,8 @@ La revisión de diciembre da prioridad a las respuestas escritas y reserva las s
 
 Las respuestas de la campaña pueden reconocer propuestas libres y seleccionar intervenciones escritas para la escena. El relato visible usa solo esas intervenciones, las pistas que pidan y las transiciones autorizadas. En los pasos de deducción hay pistas graduadas y opciones para comparar, además del texto libre. Una pista o una opción alternativa se puede probar sin penalización ni cambio de etapa.
 
+El miércoles Topotino solo cuenta que le han llegado avisos de otros elfos cuando Paula o Hugo le dicen que falta Frutin. Pregunta por separado cuándo lo vieron y qué encontraron, y después se despide para investigar. El jueves esa conversación enlaza directamente con la señal, aunque alguna respuesta siga pendiente. Si los niños aún no le habían contado la desaparición, conservan el primer aviso del jueves.
+
 ## Cuadro de mando de Santiago
 
 La subweb se abre directamente como cuadro de mando de la misión: comprobaciones realizadas, pendientes y aplazadas, continuación y acceso al comunicador. Los comentarios breves de Topotino dependen exclusivamente de ese progreso y no inventan hallazgos ni incidentes nuevos. Doce comprobaciones equivalen a informe completo, no a expulsión anticipada: la confrontación final sigue en el chat. La introducción queda como recordatorio desplegable. Se conserva el mismo almacenamiento e IDs de pruebas.
