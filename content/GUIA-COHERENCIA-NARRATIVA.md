@@ -8,6 +8,8 @@ El progreso de diciembre tiene su propio registro asociado al código de recuper
 
 La revisión de diciembre da prioridad a las respuestas escritas y reserva las sugerencias del desenlace para cuando pidan ayuda. La Casa y las marionetas pueden vivirse en cualquier orden. Las preguntas y los planes pendientes se conservan como conversación hasta que alguien confirme lo ocurrido. Un aviso privado que mantiene la escena permite continuar el turno. Un cambio de escena o de pausa conserva el borrador para que Paula o Hugo puedan decidir si lo envían de nuevo.
 
+Las respuestas de la campaña pueden reconocer propuestas libres y seleccionar intervenciones escritas para la escena. El relato visible usa solo esas intervenciones, las pistas que pidan y las transiciones autorizadas. En los pasos de deducción hay pistas graduadas y opciones para comparar, además del texto libre. Una pista o una opción alternativa se puede probar sin penalización ni cambio de etapa.
+
 ## Cuadro de mando de Santiago
 
 La subweb se abre directamente como cuadro de mando de la misión: comprobaciones realizadas, pendientes y aplazadas, continuación y acceso al comunicador. Los comentarios breves de Topotino dependen exclusivamente de ese progreso y no inventan hallazgos ni incidentes nuevos. Doce comprobaciones equivalen a informe completo, no a expulsión anticipada: la confrontación final sigue en el chat. La introducción queda como recordatorio desplegable. Se conserva el mismo almacenamiento e IDs de pruebas.
