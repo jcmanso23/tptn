@@ -1,7 +1,7 @@
 import { readSantiagoReport, SANTIAGO_PROGRESS_KEY } from './santiago/progress.js?v=santiago-v2';
 import { splitTopotinoMessages } from './chat-format.js?v=december-v2';
 import { CHALLENGE_PACKS, displayChallengeOptions } from './content/challenges.js?v=samain-v14';
-import { createPortugalClient } from './portugal-client.js?v=december-v3';
+import { createPortugalClient } from './portugal-client.js?v=december-v4';
 
 import { SAMAIN_ID, SAMAIN_STAGES, newSamain, normalizeSamain, samainStage, samainStageForEpisode, samainCanStart, madridDay, samainSpeakers, reduceSamain } from './content/samain.js?v=samain-v14';
 
@@ -295,16 +295,8 @@ const portugal = createPortugalClient({
   cursor: () => state.messages.reduce((max, message) => Math.max(max,
     Number(message.deliveryId?.match(/^portugal-(\d+)$/)?.[1]) || 0), 0),
   receive: receivePortugalMessages,
-  render: () => { if (portugal.active && els.messages) renderAll(); },
-  link: portugalLink,
-  clearLink: () => {
-    if (portugalLink()) history.replaceState(history.state, '', location.pathname + location.search);
-  }
+  render: () => { if (portugal.active && els.messages) renderAll(); }
 });
-
-function portugalLink() {
-  return /^#comunicador-([a-f0-9]{48})$/.exec(location.hash)?.[1];
-}
 
 document.addEventListener('DOMContentLoaded', init);
 
@@ -697,7 +689,10 @@ function bindEvents() {
 
 async function enterChat() {
   showScreen('chat');
-  if (portugalLink() && !state.channelId && !state.recoveryCode) await ensureBackupChannel();
+  const day = madridDay(new Date());
+  if (day >= '2026-12-03' && day <= '2026-12-08' && !state.channelId && !state.recoveryCode) {
+    await ensureBackupChannel();
+  }
   if (await portugal.refresh()) {
     renderAll();
     if (!activationInterval) activationInterval = setInterval(() => runActivationCheck('tick'), ACTIVATION_TICK_MS);
@@ -4260,6 +4255,6 @@ function applyTestingParams() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=offline-december-v3').catch(() => {});
+    navigator.serviceWorker.register('service-worker.js?v=offline-december-v4').catch(() => {});
   }
 }

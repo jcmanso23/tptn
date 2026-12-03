@@ -1,5 +1,4 @@
 import { generateText, jsonSchema, Output } from 'ai';
-import { createHash } from 'node:crypto';
 import { createOpenAI } from '@ai-sdk/openai';
 import { redisCommand } from './storage.js';
 import { resolveRecoveryChannel } from '../state.js';
@@ -80,6 +79,10 @@ export function validatePortugalBundle(bundle) {
     ensure(identifier.test(event.id) && typeof event.label === 'string' &&
       Number.isInteger(event.from || 0) && Number.isInteger(event.through ?? scenes.length), 'Control inválido.');
     checkFlow(event, event.id);
+  }
+  if (bundle.reunion) {
+    ensure(bundle.reunion.day && bundle.reunion.go, 'El regreso necesita fecha y destino.');
+    checkFlow(bundle.reunion, 'regreso');
   }
   ensure(new Set(events.map(event => event.id)).size === events.length, 'Hay controles duplicados.');
   for (const boundary of boundaries) {
@@ -242,14 +245,15 @@ redis.call('SET', KEYS[1], ARGV[2])
 return 1
 `;
 
-async function modify(channelId, change) {
+async function modify(channelId, change, { latestFor = () => false } = {}) {
   const key = PREFIX + 'channel:' + channelId;
   for (let attempt = 0; attempt < 4; attempt++) {
     const raw = await redisCommand('GET', key);
     const state = raw && (typeof raw === 'string' ? JSON.parse(raw) : raw);
     const revision = state?.revision || 0;
     const bundle = await loadBundle(state?.version || await redisCommand('GET', LATEST));
-    const result = await change(state, bundle);
+    const latest = state && latestFor(state) ? await loadBundle(await redisCommand('GET', LATEST)) : bundle;
+    const result = await change(state, bundle, latest);
     if (!result.save) return result.value;
     result.save.revision = revision + 1;
     const written = await redisCommand('EVAL', SAVE, '1', key, String(revision), JSON.stringify(result.save));
@@ -264,29 +268,6 @@ function firstState(bundle, now) {
   enter(bundle, state, bundle.start, now);
   applyAuto(bundle, state, now);
   return state;
-}
-
-const CLAIM_LINK = `
-local link = redis.call('GET', KEYS[1])
-if link == ARGV[1] then return 1 end
-if link ~= 'senal' then return 0 end
-redis.call('SET', KEYS[2], ARGV[2], 'NX')
-redis.call('SET', KEYS[1], ARGV[1], 'KEEPTTL')
-return 1
-`;
-
-async function claimPortugalLink(token, channelId, now) {
-  ensure(typeof token === 'string' && /^[a-f0-9]{48}$/.test(token), 'Enlace del Comunicador inválido.', 400);
-  const hash = createHash('sha256').update(token).digest('hex');
-  const bundle = await loadBundle(await redisCommand('GET', LATEST));
-  const scene = bundle?.scenes.find(item => item.id === 'senal');
-  ensure(scene && portugalDay(now) === scene.day, 'El enlace de esta pista ha caducado.', 410);
-  const state = firstState(bundle, now);
-  enter(bundle, state, scene.id, now);
-  state.revision = 1;
-  const claimed = await redisCommand('EVAL', CLAIM_LINK, '2',
-    PREFIX + 'link:' + hash, PREFIX + 'channel:' + channelId, 'bound:' + channelId, JSON.stringify(state));
-  ensure(Number(claimed) === 1, 'El enlace ya se usó o ha caducado.', 410);
 }
 
 function markOperation(state, id) {
@@ -333,16 +314,39 @@ function supportsIntent(text, evidence) {
   return excerpt.length >= 10 && (' ' + words(text) + ' ').includes(' ' + excerpt + ' ');
 }
 
+function returningFamily(saved) {
+  const campaign = saved?.campaign;
+  return (campaign?.id === 'samain-2026' && (
+    campaign.santiagoConfirmed === true ||
+    (Array.isArray(campaign.completed) && campaign.completed.includes('visita-palacio'))
+  )) || (Array.isArray(saved?.messages) && saved.messages.some(message =>
+    message?.from === 'user' && typeof message.text === 'string' &&
+    /\b(?:paula y hugo|hugo y paula)\b/i.test(message.text)));
+}
+
+function awaitingThursdayReport(state) {
+  return state?.version === 'portugal-2026-v6' && !state.paused &&
+    ['silencio', 'miercoles_ultima_vez', 'miercoles_lo_que_quedo', 'miercoles_investiga',
+      'llamada', 'jueves_dibujo', 'jueves_contraste', 'senal'].includes(state.scene);
+}
+
 export async function playPortugal(body, { now = new Date(), reply = generatePortugalReply } = {}) {
   const cursor = Math.max(0, Number(body.cursor) || 0);
   const channel = body.channelId && await resolveRecoveryChannel(body.recoveryCode, body.channelId);
   ensure(channel, 'Comunicador sin código de recuperación válido.', 403);
   const operation = body.operation || 'status';
   ensure(['status', 'turn'].includes(operation), 'Tipo de mensaje desconocido.');
-  if (operation === 'status' && body.link) await claimPortugalLink(body.link, channel.channelId, now);
   let generated;
   let generationContext;
-  return modify(channel.channelId, async (state, bundle) => {
+  return modify(channel.channelId, async (state, bundle, latest) => {
+    const day = portugalDay(now);
+    if (operation === 'status' && latest?.reunion && day >= latest.reunion.day && day <= '2026-12-07' &&
+        (awaitingThursdayReport(state) || (!state && returningFamily(channel.state)))) {
+      const next = state || firstState(latest, now);
+      next.version = latest.version;
+      applyFlow(latest, next, latest.reunion, now);
+      return { save: next, value: () => view(latest, next, cursor, now) };
+    }
     if (!state || !bundle) return { value: { active: false } };
     const response = () => view(bundle, state, cursor, now);
     if (operation === 'status') {
@@ -360,7 +364,6 @@ export async function playPortugal(body, { now = new Date(), reply = generatePor
       return { value: { ...stale, stale: true } };
     }
     const scene = sceneOf(bundle, state);
-    const day = portugalDay(now);
     const rules = (scene.rules || []).filter(rule => !rule.auto && visibleRule(bundle, rule, state, day));
     const action = String(body.action || '');
     ensure(!action || rules.some(rule => rule.id === action && offersButton(rule, state)) ||
@@ -420,7 +423,7 @@ export async function playPortugal(body, { now = new Date(), reply = generatePor
     markOperation(state, key);
     applyAuto(bundle, state, now);
     return { save: state, value: response };
-  });
+  }, { latestFor: state => operation === 'status' && awaitingThursdayReport(state) });
 }
 
 function cleanMessages(messages, bundle, state, allowedVoices) {
