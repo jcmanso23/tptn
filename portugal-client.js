@@ -1,4 +1,4 @@
-export function createPortugalClient({ channel, cursor, receive, render }) {
+export function createPortugalClient({ channel, cursor, receive, render, link, clearLink }) {
   let channelId;
   let snapshot = {};
   let draft = null;
@@ -49,7 +49,8 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
         const response = await fetch('/api/portugal', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...credentials, ...pending, operation, cursor: cursor() }),
+          body: JSON.stringify({ ...credentials, ...pending, operation, cursor: cursor(),
+            link: operation === 'status' ? link?.() : undefined }),
           signal: AbortSignal.timeout(19000)
         });
         if (channel().channelId !== credentials.channelId) return;
@@ -62,6 +63,7 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
         }
         if (!response.ok) throw new Error('PORTUGAL_UNAVAILABLE');
         const data = await response.json();
+        if (operation === 'status' && data.active) clearLink?.();
         const { messages = [], stale, stillPaused, directorOnly, ...next } = data;
         snapshot = next;
         checkedAfterTrip = afterTrip;

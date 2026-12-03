@@ -1,4 +1,5 @@
 import { generateText, jsonSchema, Output } from 'ai';
+import { createHash } from 'node:crypto';
 import { createOpenAI } from '@ai-sdk/openai';
 import { redisCommand } from './storage.js';
 import { resolveRecoveryChannel } from '../state.js';
@@ -265,6 +266,29 @@ function firstState(bundle, now) {
   return state;
 }
 
+const CLAIM_LINK = `
+local link = redis.call('GET', KEYS[1])
+if link == ARGV[1] then return 1 end
+if link ~= 'senal' then return 0 end
+redis.call('SET', KEYS[2], ARGV[2], 'NX')
+redis.call('SET', KEYS[1], ARGV[1], 'KEEPTTL')
+return 1
+`;
+
+async function claimPortugalLink(token, channelId, now) {
+  ensure(typeof token === 'string' && /^[a-f0-9]{48}$/.test(token), 'Enlace del Comunicador inválido.', 400);
+  const hash = createHash('sha256').update(token).digest('hex');
+  const bundle = await loadBundle(await redisCommand('GET', LATEST));
+  const scene = bundle?.scenes.find(item => item.id === 'senal');
+  ensure(scene && portugalDay(now) === scene.day, 'El enlace de esta pista ha caducado.', 410);
+  const state = firstState(bundle, now);
+  enter(bundle, state, scene.id, now);
+  state.revision = 1;
+  const claimed = await redisCommand('EVAL', CLAIM_LINK, '2',
+    PREFIX + 'link:' + hash, PREFIX + 'channel:' + channelId, 'bound:' + channelId, JSON.stringify(state));
+  ensure(Number(claimed) === 1, 'El enlace ya se usó o ha caducado.', 410);
+}
+
 function markOperation(state, id) {
   state.operations.push(id);
   state.operations = state.operations.slice(-180);
@@ -315,6 +339,7 @@ export async function playPortugal(body, { now = new Date(), reply = generatePor
   ensure(channel, 'Comunicador sin código de recuperación válido.', 403);
   const operation = body.operation || 'status';
   ensure(['status', 'turn'].includes(operation), 'Tipo de mensaje desconocido.');
+  if (operation === 'status' && body.link) await claimPortugalLink(body.link, channel.channelId, now);
   let generated;
   let generationContext;
   return modify(channel.channelId, async (state, bundle) => {
