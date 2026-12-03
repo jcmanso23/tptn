@@ -1,4 +1,13 @@
-export function createPortugalClient({ channel, cursor, receive, render }) {
+export function legacyPortugalEvidence(messages) {
+  if (!Array.isArray(messages)) return '';
+  return messages.slice(-24).findLast(message =>
+    typeof message?.text === 'string' &&
+    /\bserra da estrela\b/i.test(message.text) &&
+    (/dibujo|sierra con la estrella/i.test(message.text) ||
+      message.from === 'topotina' && /cinco efes/i.test(message.text)))?.text.slice(0, 420) || '';
+}
+
+export function createPortugalClient({ channel, cursor, receive, render, legacyEvidence, reconnect }) {
   let channelId;
   let snapshot = {};
   let draft = null;
@@ -46,13 +55,24 @@ export function createPortugalClient({ channel, cursor, receive, render }) {
       const pending = operation === 'turn' ? draft : null;
       transmitting = Boolean(pending);
       try {
-        const response = await fetch('/api/portugal', {
+        const status = operation === 'status';
+        const evidence = status && !snapshot.active ? legacyEvidence?.() : '';
+        const fetchPortugal = (identity) => fetch('/api/portugal', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...credentials, ...pending, operation, cursor: cursor() }),
+          body: JSON.stringify({ ...identity, ...pending, operation, cursor: cursor(), evidence }),
           signal: AbortSignal.timeout(19000)
         });
-        if (channel().channelId !== credentials.channelId) return;
+        let identity = credentials;
+        let response = await fetchPortugal(identity);
+        if (channel().channelId !== identity.channelId) return;
+        if (response.status === 403 && evidence && reconnect) {
+          identity = await reconnect(credentials);
+          if (!identity) return;
+          selectChannel();
+          response = await fetchPortugal(identity);
+        }
+        if (channel().channelId !== identity.channelId) return;
         if (response.status === 409 && pending) {
           recoveredText = pending.action ? '' : pending.text;
           draft = null;

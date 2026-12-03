@@ -1,10 +1,10 @@
-const CACHE_NAME = 'topotino-offline-december-v4';
+const CACHE_NAME = 'topotino-offline-december-v5';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/styles.css?v=december-v2',
-  '/app.js?v=december-v4',
-  '/portugal-client.js?v=december-v4',
+  '/app.js?v=december-v5',
+  '/portugal-client.js?v=december-v5',
   '/chat-format.js?v=december-v2',
   '/content/challenges.js?v=samain-v14',
   '/content/samain.js?v=samain-v14',

@@ -1,6 +1,7 @@
 import { generateText, jsonSchema, Output } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { SAMAIN_ID, SAMAIN_STAGES, samainStage, samainSpeakers } from '../content/samain.js';
+import { legacyPortugalReply } from './_lib/portugal.js';
 
 const DEFAULT_MODEL = 'openai/gpt-5.6-luna';
 const DEFAULT_OPENAI_MODEL = 'gpt-5.6-luna';
@@ -113,6 +114,17 @@ export default async function handler(req, res) {
 
   if (body.mode === 'validate-challenge') {
     return validateChallenge(body, userMessage, res);
+  }
+
+  try {
+    const messages = await legacyPortugalReply(body.recentMessages);
+    if (messages) return res.status(200).json({
+      turnId: String(body.turnId || '').slice(0, 120),
+      episodeId: String(body.activeEpisodeId || ''),
+      messages
+    });
+  } catch (error) {
+    console.warn('Portugal reunion unavailable', error?.name);
   }
 
   const samainPhase = body.campaignId === SAMAIN_ID ? samainStage(body.phaseId) : null;

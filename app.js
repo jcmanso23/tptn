@@ -1,7 +1,7 @@
 import { readSantiagoReport, SANTIAGO_PROGRESS_KEY } from './santiago/progress.js?v=santiago-v2';
 import { splitTopotinoMessages } from './chat-format.js?v=december-v2';
 import { CHALLENGE_PACKS, displayChallengeOptions } from './content/challenges.js?v=samain-v14';
-import { createPortugalClient } from './portugal-client.js?v=december-v4';
+import { createPortugalClient, legacyPortugalEvidence } from './portugal-client.js?v=december-v5';
 
 import { SAMAIN_ID, SAMAIN_STAGES, newSamain, normalizeSamain, samainStage, samainStageForEpisode, samainCanStart, madridDay, samainSpeakers, reduceSamain } from './content/samain.js?v=samain-v14';
 
@@ -295,7 +295,9 @@ const portugal = createPortugalClient({
   cursor: () => state.messages.reduce((max, message) => Math.max(max,
     Number(message.deliveryId?.match(/^portugal-(\d+)$/)?.[1]) || 0), 0),
   receive: receivePortugalMessages,
-  render: () => { if (portugal.active && els.messages) renderAll(); }
+  render: () => { if (portugal.active && els.messages) renderAll(); },
+  legacyEvidence: () => legacyPortugalEvidence(state.messages),
+  reconnect: reconnectPortugalChannel
 });
 
 document.addEventListener('DOMContentLoaded', init);
@@ -641,7 +643,7 @@ function bindEvents() {
     event.preventDefault();
     const text = els.chatInput.value.trim();
     if (!text) return;
-    if (portugal.active) {
+    if (portugal.active || (legacyPortugalEvidence(state.messages) && await portugal.refresh())) {
       if (portugal.send(text)) els.chatInput.value = '';
       return;
     }
@@ -2381,10 +2383,7 @@ function randomInt(min, max) {
 }
 
 async function refreshLocation() {
-  if (portugal.active) {
-    await portugal.refresh();
-    return;
-  }
+  if (await portugal.refresh()) return;
   if (!navigator.geolocation) {
     state.locationStatus = 'Este navegador no permite actualizar ubicación.';
     renderProgress();
@@ -2803,6 +2802,14 @@ async function receivePortugalMessages(messages) {
     const item = { from: message.from, text: message.text, createdAt: message.createdAt,
       speakerName: message.name, episodeId: 'portugal-2026', deliveryId: 'portugal-' + message.id };
     if (state.messages.some(saved => saved.deliveryId === item.deliveryId)) continue;
+    const alreadyDelivered = message.from !== 'user' && state.messages.find(saved =>
+      !saved.deliveryId && saved.from === message.from && saved.text === message.text);
+    if (alreadyDelivered) {
+      if (recent.length) await deliverTopotinoMessages(recent.splice(0), { mode: 'scene' });
+      alreadyDelivered.deliveryId = item.deliveryId;
+      saveState();
+      continue;
+    }
     if (message.from === 'user' || Date.now() - message.createdAt > 60000) {
       if (recent.length) await deliverTopotinoMessages(recent.splice(0), { mode: 'scene' });
       appendMessage(item);
@@ -4036,8 +4043,26 @@ function scheduleStateSync() {
   }, SYNC_DEBOUNCE_MS);
 }
 
-async function ensureBackupChannel() {
-  if (!state.unlocked || state.channelId || state.recoveryCode) return;
+async function reconnectPortugalChannel({ channelId, recoveryCode }) {
+  if (!state.unlocked || state.channelId !== channelId || state.recoveryCode !== recoveryCode) return null;
+  try {
+    const record = await callStateApi({ action: 'restore', recoveryCode });
+    if (record.channelId === channelId) return null;
+    state.channelId = record.channelId;
+    state.serverRevision = record.revision;
+    state.syncStatus = 'conflict';
+    pendingSyncRequest = null;
+    saveState({ sync: false });
+  } catch (error) {
+    if (error.status !== 404) return null;
+    await ensureBackupChannel({ replaceInvalid: true });
+  }
+  return state.channelId !== channelId
+    ? { channelId: state.channelId, recoveryCode: state.recoveryCode } : null;
+}
+
+async function ensureBackupChannel({ replaceInvalid = false } = {}) {
+  if (!state.unlocked || (!replaceInvalid && (state.channelId || state.recoveryCode))) return;
   const sentRevision = state.revision;
   try {
     const data = await callStateApi({
@@ -4047,6 +4072,7 @@ async function ensureBackupChannel() {
     });
     state.channelId = data.channelId;
     state.recoveryCode = data.recoveryCode;
+    pendingSyncRequest = null;
     state.serverRevision = Number(data.revision) || 1;
     state.lastSyncedAt = data.updatedAt || new Date().toISOString();
     state.syncStatus = state.revision === sentRevision ? 'synced' : 'pending';
@@ -4255,6 +4281,6 @@ function applyTestingParams() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=offline-december-v4').catch(() => {});
+    navigator.serviceWorker.register('service-worker.js?v=offline-december-v5').catch(() => {});
   }
 }

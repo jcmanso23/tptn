@@ -2,6 +2,7 @@ import { generateText, jsonSchema, Output } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { redisCommand } from './storage.js';
 import { resolveRecoveryChannel } from '../state.js';
+import { legacyPortugalEvidence } from '../../portugal-client.js';
 
 const PREFIX = 'topotino:portugal:2026:';
 const LATEST = PREFIX + 'bundle';
@@ -330,6 +331,19 @@ function awaitingThursdayReport(state) {
       'llamada', 'jueves_dibujo', 'jueves_contraste', 'senal'].includes(state.scene);
 }
 
+export async function legacyPortugalReply(history, now = new Date()) {
+  const day = portugalDay(now);
+  if (day < '2026-12-03' || day > '2026-12-04' || !legacyPortugalEvidence(history)) return null;
+  const bundle = await loadBundle(await redisCommand('GET', LATEST));
+  if (!bundle?.reunion) return null;
+  const state = firstState(bundle, now);
+  applyFlow(bundle, state, bundle.reunion, now);
+  const hasReport = state.messages.some(message => message.from === 'topotina' &&
+    history.some(prior => prior?.from === message.from && prior.text === message.text));
+  return hasReport ? [{ from: 'topotino', text: 'Seguimos pendientes de vuestra llegada a Guarda. ¡Avisadnos cuando estéis allí!' }]
+    : state.messages.map(({ from, text }) => ({ from, text }));
+}
+
 export async function playPortugal(body, { now = new Date(), reply = generatePortugalReply } = {}) {
   const cursor = Math.max(0, Number(body.cursor) || 0);
   const channel = body.channelId && await resolveRecoveryChannel(body.recoveryCode, body.channelId);
@@ -341,7 +355,8 @@ export async function playPortugal(body, { now = new Date(), reply = generatePor
   return modify(channel.channelId, async (state, bundle, latest) => {
     const day = portugalDay(now);
     if (operation === 'status' && latest?.reunion && day >= latest.reunion.day && day <= '2026-12-07' &&
-        (awaitingThursdayReport(state) || (!state && returningFamily(channel.state)))) {
+        (awaitingThursdayReport(state) || (!state && (returningFamily(channel.state) ||
+          legacyPortugalEvidence([{ from: 'topotina', text: body.evidence }]))))) {
       const next = state || firstState(latest, now);
       next.version = latest.version;
       applyFlow(latest, next, latest.reunion, now);
