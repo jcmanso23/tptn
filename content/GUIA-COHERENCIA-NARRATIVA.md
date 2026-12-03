@@ -14,6 +14,8 @@ El miércoles Topotino solo cuenta que le han llegado avisos de otros elfos cuan
 
 El 3 de diciembre el dibujo que Topotino dejó en casa sustituye el aviso de oficio. Topotino espera a que Paula o Hugo cuenten lo ocurrido y, por chat, relaciona su noticia con los otros avisos. Deja que describan el dibujo y comparen una pista antes de mostrar la señal. El dibujo se interpreta a partir de lo que cuenten. Al identificar el destino, pide que vayan cuanto antes y que estén preparados para todo. La misión concreta se descubre al confirmar la llegada.
 
+Durante la tarde del jueves, Topotina toma el relevo en cuanto le cuentan lo del dibujo o de Frutin. Ha situado la señal cerca de la Serra da Estrela y propone comprobar la ciudad de las cinco efes. Las opciones aparecen en ese mismo turno. Si ya nombran la ciudad, Topotina la confirma allí mismo.
+
 ## Cuadro de mando de Santiago
 
 La subweb se abre directamente como cuadro de mando de la misión: comprobaciones realizadas, pendientes y aplazadas, continuación y acceso al comunicador. Los comentarios breves de Topotino dependen exclusivamente de ese progreso y no inventan hallazgos ni incidentes nuevos. Doce comprobaciones equivalen a informe completo, no a expulsión anticipada: la confrontación final sigue en el chat. La introducción queda como recordatorio desplegable. Se conserva el mismo almacenamiento e IDs de pruebas.
