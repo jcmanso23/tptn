@@ -10,7 +10,9 @@ La revisión de diciembre da prioridad a las respuestas escritas y reserva las s
 
 Las respuestas de la campaña pueden reconocer propuestas libres y seleccionar intervenciones escritas para la escena. El relato visible usa solo esas intervenciones, las pistas que pidan y las transiciones autorizadas. En los pasos de deducción hay pistas graduadas y opciones para comparar, además del texto libre. Una pista o una opción alternativa se puede probar sin penalización ni cambio de etapa.
 
-El miércoles Topotino solo cuenta que le han llegado avisos de otros elfos cuando Paula o Hugo le dicen que falta Frutin. Pregunta por separado cuándo lo vieron y qué encontraron, y después se despide para investigar. El jueves esa conversación enlaza directamente con la señal, aunque alguna respuesta siga pendiente. Si los niños aún no le habían contado la desaparición, conservan el primer aviso del jueves.
+El miércoles Topotino solo cuenta que le han llegado avisos de otros elfos cuando Paula o Hugo le dicen que falta Frutin. Pregunta por separado cuándo lo vieron y qué encontraron, y después se despide para investigar.
+
+El 3 de diciembre el dibujo que Topotino dejó en casa sustituye el aviso de oficio. Topotino espera a que Paula o Hugo cuenten lo ocurrido y, por chat, relaciona su noticia con los otros avisos. Deja que describan el dibujo y comparen una pista antes de mostrar la señal. El dibujo se interpreta a partir de lo que cuenten. Al identificar el destino, pide que vayan cuanto antes y que estén preparados para todo. La misión concreta se descubre al confirmar la llegada.
 
 ## Cuadro de mando de Santiago
 
