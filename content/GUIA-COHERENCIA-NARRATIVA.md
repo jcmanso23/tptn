@@ -20,6 +20,8 @@ El director confirma que Topotino y Topotina ya han vuelto al Comunicador y pued
 
 Si el jueves el chat antiguo ya relacionó el dibujo con la Serra da Estrela, ese intercambio permite retomar la investigación en el punto autorizado. La primera respuesta da el informe de los dos topos. Las siguientes recuerdan el aviso de llegada. Al pasar al capítulo de Portugal, se reutilizan esas burbujas si ya se habían entregado.
 
+Del 4 al 7, si la familia retoma el Comunicador después de saltarse una conversación, un aviso explícito y con el nombre del lugar permite llegar a la escena correspondiente cuando la fecha lo permite. Solo se cuenta lo imprescindible para ese momento; no se atribuyen visitas previas ni se presenta la próxima parada antes de que la descubran. Se conservan las conversaciones, decisiones y preparativos ya registrados. La visita al Museo del Pan y las actividades de Perlim admiten alternativas en el chat. La reaparición de Frutin sigue dependiendo de la confirmación del adulto.
+
 ## Cuadro de mando de Santiago
 
 La subweb se abre directamente como cuadro de mando de la misión: comprobaciones realizadas, pendientes y aplazadas, continuación y acceso al comunicador. Los comentarios breves de Topotino dependen exclusivamente de ese progreso y no inventan hallazgos ni incidentes nuevos. Doce comprobaciones equivalen a informe completo, no a expulsión anticipada: la confrontación final sigue en el chat. La introducción queda como recordatorio desplegable. Se conserva el mismo almacenamiento e IDs de pruebas.

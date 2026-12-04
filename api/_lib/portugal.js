@@ -85,6 +85,11 @@ export function validatePortugalBundle(bundle) {
     ensure(bundle.reunion.day && bundle.reunion.go, 'El regreso necesita fecha y destino.');
     checkFlow(bundle.reunion, 'regreso');
   }
+  if (bundle.upgradesFrom) {
+    ensure(Array.isArray(bundle.upgradesFrom) &&
+      bundle.upgradesFrom.every(version => identifier.test(version) && version !== bundle.version),
+    'Versiones de origen inválidas.');
+  }
   ensure(new Set(events.map(event => event.id)).size === events.length, 'Hay controles duplicados.');
   for (const boundary of boundaries) {
     ensure(boundary.fact && present(facts, boundary.fact) && typeof boundary.pattern === 'string' &&
@@ -246,14 +251,17 @@ redis.call('SET', KEYS[1], ARGV[2])
 return 1
 `;
 
-async function modify(channelId, change, { latestFor = () => false } = {}) {
+async function modify(channelId, change) {
   const key = PREFIX + 'channel:' + channelId;
   for (let attempt = 0; attempt < 4; attempt++) {
     const raw = await redisCommand('GET', key);
     const state = raw && (typeof raw === 'string' ? JSON.parse(raw) : raw);
     const revision = state?.revision || 0;
-    const bundle = await loadBundle(state?.version || await redisCommand('GET', LATEST));
-    const latest = state && latestFor(state) ? await loadBundle(await redisCommand('GET', LATEST)) : bundle;
+    const latestVersion = await redisCommand('GET', LATEST);
+    const latest = await loadBundle(latestVersion);
+    const canUpgrade = state && latest?.upgradesFrom?.includes(state.version) && sceneOf(latest, state);
+    if (canUpgrade) state.version = latest.version;
+    const bundle = !state || state.version === latestVersion ? latest : await loadBundle(state.version);
     const result = await change(state, bundle, latest);
     if (!result.save) return result.value;
     result.save.revision = revision + 1;
@@ -438,7 +446,7 @@ export async function playPortugal(body, { now = new Date(), reply = generatePor
     markOperation(state, key);
     applyAuto(bundle, state, now);
     return { save: state, value: response };
-  }, { latestFor: state => operation === 'status' && awaitingThursdayReport(state) });
+  });
 }
 
 function cleanMessages(messages, bundle, state, allowedVoices) {
