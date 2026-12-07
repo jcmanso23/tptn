@@ -38,6 +38,8 @@ El avatar de Piri usa la fotografía aportada por la familia. En Perlim, Piri se
 
 La conversación libre de Perlim vuelve a usar IA con la personalidad de los personajes presentes, los hechos confirmados y el punto actual de la búsqueda. Pueden responder a bromas, preguntas y observaciones nuevas. Los cambios de escena y sus resultados siguen en las reglas del motor. El diálogo conoce lo que ya se ha descubierto y protege las pistas futuras, las decisiones que corresponden a los niños y la sorpresa del hotel. Si falla la respuesta libre, los diálogos preparados permiten seguir.
 
+La familia cambia el desenlace del lunes. Paula y Hugo cuentan por sí mismos que Frutin estaba con Papá Noel. El Comunicador espera ese aviso, y un saludo o una visita a la Casa no confirma el hallazgo. Después Topotino celebra y Piri recuerda que vio a los dos en primera fila de la entrada y felicita a Hugo por entrar primero. Les deja contar cómo fue el encuentro. A partir de ahí el parque es libre. Las obras se comentan según lo que elijan y lo que cuenten. La búsqueda de Frutin queda cerrada en Perlim y se retira la reaparición del hotel de esta ruta.
+
 ## Cuadro de mando de Santiago
 
 La subweb se abre directamente como cuadro de mando de la misión: comprobaciones realizadas, pendientes y aplazadas, continuación y acceso al comunicador. Los comentarios breves de Topotino dependen exclusivamente de ese progreso y no inventan hallazgos ni incidentes nuevos. Doce comprobaciones equivalen a informe completo, no a expulsión anticipada: la confrontación final sigue en el chat. La introducción queda como recordatorio desplegable. Se conserva el mismo almacenamiento e IDs de pruebas.
