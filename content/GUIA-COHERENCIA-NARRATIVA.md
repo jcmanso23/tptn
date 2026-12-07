@@ -36,6 +36,8 @@ El lunes por la mañana Topotino recuerda lo que descubrieron con Hérmio, las d
 
 El avatar de Piri usa la fotografía aportada por la familia. En Perlim, Piri se interesa por lo que Paula y Hugo están viendo y puede conversar sobre su castillo, su varita y los sueños. Topotino, Topotina, Louri y Hérmio conservan su papel en momentos distintos. El chat responde también a saludos, pausas, bromas y preguntas sobre el estado de Frutin. Ninguna conversación opcional da por realizada una visita, resuelve una deducción por los niños ni activa la aparición del hotel.
 
+La conversación libre de Perlim vuelve a usar IA con la personalidad de los personajes presentes, los hechos confirmados y el punto actual de la búsqueda. Pueden responder a bromas, preguntas y observaciones nuevas. Los cambios de escena y sus resultados siguen en las reglas del motor. El diálogo conoce lo que ya se ha descubierto y protege las pistas futuras, las decisiones que corresponden a los niños y la sorpresa del hotel. Si falla la respuesta libre, los diálogos preparados permiten seguir.
+
 ## Cuadro de mando de Santiago
 
 La subweb se abre directamente como cuadro de mando de la misión: comprobaciones realizadas, pendientes y aplazadas, continuación y acceso al comunicador. Los comentarios breves de Topotino dependen exclusivamente de ese progreso y no inventan hallazgos ni incidentes nuevos. Doce comprobaciones equivalen a informe completo, no a expulsión anticipada: la confrontación final sigue en el chat. La introducción queda como recordatorio desplegable. Se conserva el mismo almacenamiento e IDs de pruebas.
