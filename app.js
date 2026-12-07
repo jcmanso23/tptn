@@ -87,6 +87,7 @@ const CHAT_SENDERS = {
   topotina: { name: 'Topotina', image: 'images/topotina.png?v=topotina-v1' },
   gotas: { name: 'Gotas', image: 'images/gotas.jpg?v=gotas-v1' },
   louri: { name: 'Louri', image: 'images/louri.jpg?v=louri-v1' },
+  piri: { name: 'Hada Piri', image: 'images/piri.jpg?v=piri-v1' },
   topoloco: { name: 'Doctor Topoloco', image: 'images/topoloco.jpg?v=topoloco-v1' },
   doctora_tecla: { name: 'Doctora Tecla', image: 'images/doctora-tecla.jpg?v=tecla-v1' },
   vasco: { name: 'Vasco', initial: 'V' },
@@ -4281,6 +4282,6 @@ function applyTestingParams() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('service-worker.js?v=offline-december-v5').catch(() => {});
+    navigator.serviceWorker.register('service-worker.js?v=offline-december-v6').catch(() => {});
   }
 }

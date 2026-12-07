@@ -34,6 +34,8 @@ El hada Piri se incorpora al Comunicador de la aventura en Perlim. Es cálida, o
 
 El lunes por la mañana Topotino recuerda lo que descubrieron con Hérmio, las dos figuras de Águeda y que fueron Paula y Hugo quienes propusieron Perlim. Louri acompaña el saludo. La entrada ofrece dos maneras de investigar dentro de la historia: Lapónia para saludar a quien conoce los caminos, y el Bosque de los Duendes para escuchar a Perlim y Pimpim. Se puede elegir cualquiera, contar lo que ya se ha hecho o pedir a Piri que empiece por el mapa. Las decisiones de tiempo y organización quedan con los adultos. Los personajes explican para qué sirve cada paso y dejan el castillo como posibilidad adicional.
 
+El avatar de Piri usa la fotografía aportada por la familia. En Perlim, Piri se interesa por lo que Paula y Hugo están viendo y puede conversar sobre su castillo, su varita y los sueños. Topotino, Topotina, Louri y Hérmio conservan su papel en momentos distintos. El chat responde también a saludos, pausas, bromas y preguntas sobre el estado de Frutin. Ninguna conversación opcional da por realizada una visita, resuelve una deducción por los niños ni activa la aparición del hotel.
+
 ## Cuadro de mando de Santiago
 
 La subweb se abre directamente como cuadro de mando de la misión: comprobaciones realizadas, pendientes y aplazadas, continuación y acceso al comunicador. Los comentarios breves de Topotino dependen exclusivamente de ese progreso y no inventan hallazgos ni incidentes nuevos. Doce comprobaciones equivalen a informe completo, no a expulsión anticipada: la confrontación final sigue en el chat. La introducción queda como recordatorio desplegable. Se conserva el mismo almacenamiento e IDs de pruebas.

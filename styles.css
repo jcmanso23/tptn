@@ -664,6 +664,32 @@ input {
   border-right-color: #382450;
 }
 
+.sender-piri .message-avatar {
+  border-color: #dfabff;
+  background: #44166f;
+}
+
+.sender-piri .message-avatar img {
+  object-position: center 32%;
+}
+
+.sender-piri .message-sender {
+  color: #e3b8ff;
+}
+
+.sender-piri .message-bubble {
+  border-color: #ad72d8;
+  background: linear-gradient(135deg, #332050, #10243d);
+}
+
+.sender-piri.message-row.topotino .message-bubble::before {
+  border-right-color: #ad72d8;
+}
+
+.sender-piri.message-row.topotino .message-bubble::after {
+  border-right-color: #332050;
+}
+
 .sender-gotas .message-avatar {
   border-color: #43d8ff;
   background: #fff;

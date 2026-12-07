@@ -1,9 +1,9 @@
-const CACHE_NAME = 'topotino-offline-december-v5';
+const CACHE_NAME = 'topotino-offline-december-v6';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=december-v2',
-  '/app.js?v=december-v5',
+  '/styles.css?v=december-v6',
+  '/app.js?v=december-v6',
   '/portugal-client.js?v=december-v5',
   '/chat-format.js?v=december-v2',
   '/content/challenges.js?v=samain-v14',
@@ -27,6 +27,7 @@ const CORE_ASSETS = [
   '/images/topotina.png?v=topotina-v1',
   '/images/gotas.jpg?v=gotas-v1',
   '/images/louri.jpg?v=louri-v1',
+  '/images/piri.jpg?v=piri-v1',
   '/images/topoloco.jpg?v=topoloco-v1',
   '/images/doctora-tecla.jpg?v=tecla-v1',
   '/images/capitan-pico.jpg?v=capitan-pico-v1',
